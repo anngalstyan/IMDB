@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMDb Top 1,000 Movies Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+    .site-nav { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:10px; font-size:.8rem; }
+    .site-nav a { color:#006da8; font-weight:600; text-decoration:none; }
+    .site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration:underline; text-underline-offset:3px; }
+    .site-nav span { color:#78b8d5; }
+body{margin:0;background:#f5f7fa;color:#18232d;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1440px;margin:0 auto;padding:14px}
+.dashboard-header{background:#dceff8;color:#18232d;text-align:center;border:1px solid #c4e4f1;border-radius:11px;padding:16px 20px 12px;margin-bottom:12px;box-shadow:0 6px 16px #006da814}
+.dashboard-header h1{margin:0;font-size:clamp(1.05rem,2.25vw,1.5rem);font-weight:600;letter-spacing:.025em;text-transform:uppercase}
+.dashboard-header p{margin:5px 0 0;color:#46535f;font-size:.84rem}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.panel{background:#fff;border-radius:12px;padding:10px;box-shadow:0 5px 15px #18232d12;min-width:0}
+.chart{width:100%;height:300px}.gross-year .chart{height:250px}
+.rating{grid-column:span 7}.metrics{grid-column:span 2;display:grid;gap:10px}
+.insights{grid-column:span 3;display:grid;gap:10px}
+.directors{grid-column:span 5}.genres{grid-column:span 4}.runtime{grid-column:span 3}
+.gross-year{grid-column:1/-1}
+.metric,.insight{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;min-height:114px}
+.metric strong{font-size:clamp(1.65rem,3.5vw,2.5rem);font-weight:500;color:#006da8;line-height:1.05}
+.metric .label{margin-top:8px;color:#46535f;font-size:.78rem}.metric .detail{margin-top:5px;font-size:.74rem;color:#46535f;line-height:1.35}
+.insight .value{font-size:1.08rem;font-weight:600;color:#006da8}.insight .label{font-size:.74rem;color:#46535f;margin-top:5px}.insight .detail{font-size:.72rem;color:#46535f;margin-top:4px;line-height:1.35}
+.note{font-size:.76rem;color:#46535f;line-height:1.45;margin:10px 4px 2px}
+@media(max-width:850px){.rating{grid-column:span 8}.metrics{grid-column:span 4}.insights{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.directors{grid-column:span 6}.genres{grid-column:span 6}.runtime{grid-column:1/-1}}
+@media(max-width:560px){main{padding:8px}.rating,.metrics,.insights,.directors,.genres,.runtime,.gross-year{grid-column:1/-1}.metrics,.insights{grid-template-columns:repeat(2,minmax(0,1fr))}.metric,.insight{min-height:100px}.chart{height:285px}.gross-year .chart{height:235px}}
+</style>
+</head>
+<body><main>
+<header class="dashboard-header">
+  <h1>IMDb Top 1,000 Movies Dashboard · 1920–2020</h1>
+  <p>Hover for values · drag to zoom · double-click to reset</p>
+<nav class="site-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Dashboard</a><span aria-hidden="true">•</span><a href="search.html">Search movies and actors</a></nav></header>
+<section class="grid" aria-label="IMDb Top 1,000 interactive dashboard">
+  <article class="panel rating"><div id="rating-year-chart" class="chart" role="img" aria-label="Interactive line chart of average IMDb rating by release year."></div></article>
+  <div class="metrics">
+    <article class="panel metric"><strong>936.7M</strong><span class="label">Largest single-film gross</span><span class="detail">Star Wars: Episode VII - The Force Awakens · 2015</span></article>
+    <article class="panel metric"><strong>831 / 1,000</strong><span class="label">Films with gross reported</span><span class="detail">169 records have no gross value</span></article>
+  </div>
+  <div class="insights">
+    <article class="panel insight"><span class="value">Christopher Nolan</span><span class="label">Director whose films have the most IMDb votes</span><span class="detail">11.6M votes across listed films</span></article>
+    <article class="panel insight"><span class="value">Steven Spielberg</span><span class="label">Director with the highest listed gross total</span><span class="detail">2.48B across films with reported gross</span></article>
+    <article class="panel insight"><span class="value">Drama</span><span class="label">Largest allocated gross by genre tag</span><span class="detail">11.63B after splitting each film's gross across its genre tags</span></article>
+  </div>
+  <article class="panel directors"><div id="director-votes-chart" class="chart" role="img" aria-label="Interactive bar chart of total IMDb votes for the eight directors with the most votes."></div></article>
+  <article class="panel genres"><div id="genre-gross-chart" class="chart" role="img" aria-label="Interactive donut chart of allocated gross by genre."></div></article>
+  <article class="panel runtime"><div id="runtime-gross-chart" class="chart" role="img" aria-label="Interactive bar chart of median reported gross by runtime band."></div></article>
+  <article class="panel gross-year"><div id="gross-year-chart" class="chart" role="img" aria-label="Interactive line chart of total reported gross by release year."></div></article>
+</section>
+<p class="note">Gross is the dataset's reported value; the source does not specify units, and values are not inflation-adjusted. Genre gross is allocated across overlapping tags to avoid double-counting. Total gross by year reflects only the 831 films with reported gross.</p>
+</main>
+<script>
+const dashboardData={"rating_year":{"years":[1920,1921,1922,1924,1925,1926,1927,1928,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020],"ratings":[8.1,8.3,7.9,8.2,8.1,8.1,8.2,8.1,8.0,8.2,7.85,7.8,8.05,7.767,8.5,8.1,7.833,8.0,8.014,8.15,8.233,7.8,7.925,7.95,8.02,7.95,8.033,8.067,8.14,7.88,8.05,7.98,8.167,7.917,7.82,8.278,8.1,8.086,7.973,7.96,8.062,8.04,7.857,8.0,8.057,7.85,8.0,7.9,7.833,7.933,8.088,7.883,8.05,8.089,8.014,8.067,7.843,7.933,8.088,7.975,7.927,8.0,8.0,7.967,7.933,7.842,8.036,7.864,7.888,7.933,7.842,7.904,8.238,8.011,7.89,7.947,7.929,8.018,7.958,7.9,7.9,7.95,7.874,7.888,7.892,7.877,7.924,7.866,7.904,7.878,7.942,7.921,7.919,7.868,7.936,7.891,7.995,7.996,8.133],"films":[1,1,1,1,2,1,2,2,1,3,2,3,2,3,1,1,3,5,7,2,3,1,4,2,5,2,6,3,5,5,4,5,6,6,5,9,4,7,11,5,13,5,7,4,7,10,8,3,3,9,8,12,6,9,7,3,7,12,8,4,11,5,9,9,9,12,11,11,8,12,12,23,13,19,10,19,17,17,19,27,19,22,31,17,26,26,21,29,23,18,24,28,32,25,28,22,19,23,6]},"director_votes":{"directors":["Ridley Scott","James Cameron","Peter Jackson","Martin Scorsese","David Fincher","Steven Spielberg","Quentin Tarantino","Christopher Nolan"],"votes":[4339890,4613107,6148579,6513530,6607859,7817166,8123208,11578345]},"genre_gross":{"genres":["Drama","Adventure","Action","Comedy","Sci-Fi","Other"],"gross_billions":[11.633,9.759,7.702,4.766,3.22,19.456]},"runtime_gross":{"bands":["\u226489 min","90\u2013119 min","120\u2013149 min","150+ min"],"gross_millions":[5.78,17.31,36.99,36.4],"films":[50,352,298,131]},"gross_year":{"years":[1921,1924,1925,1926,1927,1928,1930,1931,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019],"gross_billions":[0.005,0.001,0.006,0.001,0.002,0.0,0.003,0.0,0.01,0.004,0.007,0.0,0.0,0.004,0.21,0.082,0.004,0.001,0.01,0.009,0.041,0.003,0.016,0.0,0.0,0.02,0.029,0.03,0.047,0.001,0.094,0.058,0.023,0.137,0.107,0.011,0.088,0.037,0.254,0.29,0.035,0.407,0.163,0.159,0.064,0.172,0.191,0.549,0.297,0.423,0.25,0.494,0.136,0.545,0.553,0.391,0.744,0.409,0.374,0.452,0.403,0.41,0.546,0.703,0.758,0.78,0.741,1.193,0.948,0.79,0.228,1.269,0.591,1.273,0.853,2.098,1.124,1.487,1.447,1.024,1.199,0.979,1.828,2.937,2.49,1.092,2.543,1.285,2.756,2.462,2.596,2.061,2.608,2.407]}};
+const colors={blue:"#006DA8",blue2:"#278FBC",blue3:"#65B3D3",blue4:"#9FD3E7",blue5:"#D8EEF7",text:"#18232D",muted:"#46535F",grid:"#D9E0E7"};
+const config={responsive:true,displaylogo:false,modeBarButtonsToRemove:["lasso2d","select2d"]};
+function draw(id,traces,layout){const base={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{family:"-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif",color:colors.text,size:11},hoverlabel:{bgcolor:"#18232D",font:{color:"#FFFFFF"}},margin:{l:54,r:18,t:46,b:48}};Plotly.newPlot(id,traces,Object.assign(base,layout),config);}
+const rating=dashboardData.rating_year;draw("rating-year-chart",[{x:rating.years,y:rating.ratings,customdata:rating.films,type:"scatter",mode:"lines+markers",line:{color:colors.blue,width:2.5},marker:{color:colors.blue,size:5},hovertemplate:"<b>%{x}</b><br>Average IMDb rating: %{y:.2f}<br>Films listed: %{customdata}<extra></extra>"}],{title:{text:"Average IMDb rating by release year",x:0,xanchor:"left",font:{size:14}},xaxis:{title:"Release year",dtick:20,gridcolor:colors.grid,zeroline:false},yaxis:{title:"Average IMDb rating",range:[7.4,9],gridcolor:colors.grid,zeroline:false}});
+const directors=dashboardData.director_votes;draw("director-votes-chart",[{x:directors.votes,y:directors.directors,type:"bar",orientation:"h",marker:{color:colors.blue2},hovertemplate:"<b>%{y}</b><br>IMDb votes: %{x:,.0f}<extra></extra>"}],{title:{text:"IMDb votes by director · top 8",x:0,xanchor:"left",font:{size:14}},xaxis:{title:"Sum of IMDb votes",tickformat:"~s",gridcolor:colors.grid,zeroline:false},yaxis:{automargin:true,gridcolor:"rgba(0,0,0,0)"},margin:{l:115,r:18,t:46,b:48}});
+const genres=dashboardData.genre_gross;draw("genre-gross-chart",[{labels:genres.genres,values:genres.gross_billions,type:"pie",hole:.52,sort:false,marker:{colors:[colors.blue,colors.blue2,colors.blue3,colors.blue4,colors.blue5,"#EDF5F9"]},textinfo:"percent",textposition:"inside",hovertemplate:"<b>%{label}</b><br>Allocated gross: %{value:.2f}B<br>Share: %{percent}<extra></extra>"}],{title:{text:"Allocated gross by genre tag",x:0,xanchor:"left",font:{size:14}},showlegend:true,legend:{orientation:"v",x:1,y:.5,font:{size:10}},margin:{l:10,r:88,t:46,b:18}});
+const runtime=dashboardData.runtime_gross;draw("runtime-gross-chart",[{x:runtime.bands,y:runtime.gross_millions,customdata:runtime.films,type:"bar",marker:{color:[colors.blue,colors.blue2,colors.blue3,colors.blue4]},hovertemplate:"<b>%{x}</b><br>Median reported gross: %{y:.1f}M<br>Films with gross reported: %{customdata}<extra></extra>"}],{title:{text:"Median gross by runtime",x:0,xanchor:"left",font:{size:14}},xaxis:{tickfont:{size:10}},yaxis:{title:"Median reported gross (millions)",gridcolor:colors.grid,zeroline:false}});
+const gross=dashboardData.gross_year;draw("gross-year-chart",[{x:gross.years,y:gross.gross_billions,type:"scatter",mode:"lines",line:{color:colors.blue,width:2.5},fill:"tozeroy",fillcolor:"rgba(159,211,231,.65)",hovertemplate:"<b>%{x}</b><br>Total reported gross: %{y:.2f}B<extra></extra>"}],{title:{text:"Total reported gross by release year",x:0,xanchor:"left",font:{size:14}},xaxis:{title:"Release year",dtick:20,gridcolor:colors.grid,zeroline:false},yaxis:{title:"Gross (billions; source units)",gridcolor:colors.grid,zeroline:false},margin:{l:68,r:18,t:46,b:48}});
+</script>
+</body></html>
